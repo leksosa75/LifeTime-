@@ -12,18 +12,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lifetime">
 <title>Lifetime</title>
-<meta name="claude:search" content="Emploi du temps quotidien et hebdomadaire pour téléphone, au thème sombre. On navigue de lundi à dimanche, on coche chaque créneau respecté et un score de discipline du jour s'affiche en haut. On ajoute, modifie ou supprime des créneaux colorés par catégorie (apprentissage, projet, sport, lecture, travail, loisirs, sommeil). Ressemble à une application de productivité type agenda ou planner.">
+<meta name="claude:search" content="Emploi du temps quotidien et hebdomadaire pour téléphone, au thème sombre, en français ou en anglais. Tutoriel guidé pour créer son premier bloc, créneaux colorés par catégorie, score de discipline, carnet sport, pénalités avec jokers et rappels 10 minutes avant.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b0d14;--card:#141824;--line:#232838;--ink:#eef1f8;--mute:#8a92a8;--ok:#22c55e;--acc:#22d3ee;
---cyber:#22d3ee;--ia:#e879f9;--sport:#ff5a36;--lecture:#e8954a;--travail:#f2c94c;--libre:#10b981;--sommeil:#7c83d6}
+--cyber:#22d3ee;--ia:#e879f9;--sport:#ff5a36;--lecture:#e8954a;--travail:#f2c94c;--libre:#10b981;--sommeil:#7c83d6;--perso:#f472b6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
 .app{max-width:560px;margin:0 auto;min-height:100%;padding:0 16px calc(110px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 85%,transparent);padding:calc(14px + env(safe-area-inset-top)) 0 10px}
 .top{display:flex;align-items:center;gap:8px}
@@ -51,7 +52,7 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 85%,
 .slot .main{flex:1;text-align:left;display:flex;flex-direction:column;gap:3px;padding:0}
 .slot .time{font-size:14px;font-weight:700;color:var(--c);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .slot .time .dur{color:var(--mute);font-weight:600}
-.slot .title{font-size:17px;font-weight:700;line-height:1.25}
+.slot .title{font-size:17px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 .slot .note{font-size:14px;color:var(--mute);line-height:1.35}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
 .now{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--c);color:#0b0d14}
@@ -78,7 +79,7 @@ input,select,textarea{width:100%;font-size:16px;background:var(--card);border:1p
 textarea{min-height:76px;resize:vertical}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.cat{--c:var(--cyber);min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;gap:8px;padding:0 12px;font-weight:700;font-size:14px;text-align:left}
+.cat{--c:var(--cyber);min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;gap:8px;padding:0 12px;font-weight:700;font-size:14px;text-align:left;overflow-wrap:anywhere}
 .cat::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
 .cat.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card))}
 .acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
@@ -86,13 +87,14 @@ textarea{min-height:76px;resize:vertical}
 .btn.pri{background:var(--acc);color:#04222a;border-color:var(--acc)}
 .btn.del{background:#3a1416;color:#ff8a8a;border-color:#5a1d20;flex:0 0 auto}
 .menu .btn{width:100%;margin-top:10px;text-align:left;display:flex;align-items:center;gap:12px}
-.menu p{color:var(--mute);font-size:14px;margin:4px 0 0}
+.menu p{color:var(--mute);font-size:14px;margin:6px 0 0}
 .days-pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .days-pick button{min-height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700}
 .days-pick button.on{background:var(--ink);color:var(--bg)}
+#askScrim{z-index:15}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2232;border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 16px;display:none;align-items:center;gap:12px;z-index:20;font-weight:600;font-size:15px;width:max-content;max-width:calc(100% - 32px)}
 .toast.open{display:flex}
-.toast button{color:var(--acc);font-weight:800;min-height:40px;padding:0 10px}
+.toast button{color:var(--acc);font-weight:800;min-height:40px;padding:0 10px;flex:none}
 .banner{margin-top:12px;background:#10262b;border:1px solid #1d4f58;border-radius:16px;padding:12px 14px;display:none;gap:10px;align-items:center;font-size:14px;font-weight:600}
 .banner.open{display:flex}
 .banner span{flex:1}
@@ -182,6 +184,35 @@ summary .wt small{display:block;color:var(--mute);font-weight:600;font-size:13px
 .linkb{color:var(--acc);font-weight:800;min-height:44px;padding:0;display:block}
 .help li{margin:10px 0;color:#dfe3ee;font-size:15px}
 .btn:disabled{opacity:.4}
+.btn[aria-pressed=true]{border-color:#1d4f58;background:#10262b;color:#bdeff7}
+/* langue, réglages, tutoriel */
+.lang{display:inline-grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;flex:none}
+.lang button{min-width:46px;min-height:40px;border-radius:9px;font-weight:800;font-size:14px;color:var(--mute)}
+.lang button.on{background:var(--ink);color:var(--bg)}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.sw button{width:44px;height:44px;border-radius:50%;background:var(--s);border:3px solid transparent;box-shadow:inset 0 0 0 2px #0006}
+.sw button.on{border-color:var(--ink)}
+#tutScrim{z-index:12}
+.tuthead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tuthead .kick{flex:1 1 auto}
+.skip{min-height:44px;padding:0 6px;color:var(--mute);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 14px}
+.steps i{height:6px;border-radius:9px;background:#2a3042;transition:background .3s}
+.steps i.on{background:var(--acc)}
+#tutScrim p.lead{color:#c9cede;margin:0;font-size:15px}
+.hl{border-color:var(--acc)!important;box-shadow:0 0 0 4px #22d3ee33;animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 8px #22d3ee14}}
+.cats.hl{padding:6px;border-radius:18px;border:1px solid var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:44px;padding:0 16px;border-radius:99px;background:#ffffff10;border:1px solid var(--line);font-weight:700}
+.tplus{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--acc);color:#04222a;font-weight:900;vertical-align:middle;margin-right:4px;animation:glow 1.8s ease-in-out infinite}
+.hint{font-size:14px;color:var(--mute);margin:12px 0 0}
+.terr{min-height:22px;color:#ff8a8a;font-weight:700;font-size:14px;margin:10px 0 0}
+input[aria-invalid=true]{border-color:#ff8a8a}
+.tprev{margin-top:12px}
+.tprev label{margin-top:0}
+.tprev .chk{border-style:dashed}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -189,20 +220,19 @@ summary .wt small{display:block;color:var(--mute);font-weight:600;font-size:13px
 <div class="app">
   <header>
     <div class="top">
-      <button class="ibtn" id="prev" aria-label="Jour précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="ibtn" id="prev" data-ta="prevDay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1 id="dname">Lundi<small id="ddate"></small></h1>
-      <button class="ibtn" id="next" aria-label="Jour suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
-      <button class="ibtn" id="disc" aria-label="Discipline et pénalités"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4" stroke-linecap="round"/></svg></button>
-      <button class="ibtn" id="more" aria-label="Options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+      <button class="ibtn" id="next" data-ta="nextDay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="ibtn" id="disc" data-ta="discAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4" stroke-linecap="round"/></svg></button>
+      <button class="ibtn" id="more" data-ta="settings"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     </div>
     <button class="penbar" id="penbar"><span id="penTxt"></span><b id="penT"></b></button>
-    <div class="seg" role="tablist"><button id="vD" role="tab">Planning</button><button id="vP" role="tab">Programme 3 mois</button></div>
+    <div class="seg" role="tablist"><button id="vD" role="tab" data-t="tabPlan"></button><button id="vP" role="tab" data-t="tabProg"></button></div>
     <div class="score">
-      <div class="row"><b id="pct">0%</b><span id="cnt">0/0 créneaux validés</span></div>
+      <div class="row"><b id="pct">0%</b><span id="cnt"></span></div>
       <div class="bar"><i id="barfill"></i></div>
     </div>
-    <div class="banner" id="banner"><span>Nouvelle semaine : repartir à zéro ?</span><button id="bannerOk">Réinitialiser</button></div>
-    <div class="banner" id="welcome"><span>Bienvenue sur Lifetime ! Ce planning est un exemple : touche un créneau pour le modifier, + pour en ajouter, ou ⋯ › Vider pour partir de zéro. Pour l'installer : Partager › Sur l'écran d'accueil.</span><button id="welcomeOk">OK</button></div>
+    <div class="banner" id="banner"><span data-t="newWeekQ"></span><button id="bannerOk" data-t="reset"></button></div>
     <nav class="days" id="days"></nav>
   </header>
   <main class="list" id="list"></main>
@@ -210,28 +240,87 @@ summary .wt small{display:block;color:var(--mute);font-weight:600;font-size:13px
   <div id="prog"></div>
 </div>
 
-<button class="fab" id="add" aria-label="Ajouter un créneau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<button class="fab" id="add" data-ta="addAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<!-- Tutoriel de première utilisation -->
+<div class="scrim" id="tutScrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tutH">
+    <div class="grab"></div>
+    <div class="tuthead">
+      <span class="kick" id="tutKick"></span>
+      <div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></div>
+      <button type="button" class="skip" id="tSkip" data-t="skip"></button>
+    </div>
+    <div class="steps" id="tSteps" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2 id="tutH"></h2>
+    <p class="lead" id="tutP"></p>
+
+    <div id="tS1">
+      <label for="tT" data-t="lTitle"></label>
+      <input id="tT" maxlength="60" autocomplete="off" enterkeyhint="next" data-tp="phTitle">
+      <div class="chips" id="tChips"></div>
+      <p class="hint"><span class="tplus" aria-hidden="true">+</span><span data-t="tut1Hint"></span></p>
+    </div>
+
+    <div id="tS2" hidden>
+      <div class="two">
+        <div><label for="tS" data-t="lStart"></label><input id="tS" type="time"></div>
+        <div><label for="tE" data-t="lEnd"></label><input id="tE" type="time"></div>
+      </div>
+    </div>
+
+    <div id="tS3" hidden>
+      <div class="cats" id="tCats" role="group" data-ta="lCat"></div>
+      <div id="tPerso" hidden>
+        <label for="tPN" data-t="persoName"></label>
+        <input id="tPN" maxlength="24" data-tp="phPerso">
+        <label data-t="persoColor"></label>
+        <div class="sw" id="tSw"></div>
+      </div>
+    </div>
+
+    <p class="terr" id="tErr" role="alert" aria-live="assertive"></p>
+
+    <div class="tprev">
+      <label data-t="preview"></label>
+      <div class="slot" id="tPrev" aria-live="polite">
+        <span class="main">
+          <span class="time"><span id="tpTime"></span><span class="dur" id="tpDur"></span></span>
+          <span class="title" id="tpTitle"></span>
+          <span class="note" id="tpDay"></span>
+          <span><span class="tag" id="tpTag"></span></span>
+        </span>
+        <span class="chk" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="acts">
+      <button type="button" class="btn" id="tBack" data-t="back"></button>
+      <button type="button" class="btn pri" id="tNext"></button>
+    </div>
+  </div>
+</div>
 
 <div class="scrim" id="editScrim">
   <form class="sheet" id="form">
     <div class="grab"></div>
-    <h2 id="ftitle">Nouveau créneau</h2>
-    <label for="fT">Titre</label>
-    <input id="fT" required maxlength="60" placeholder="Ex. Module TryHackMe">
+    <h2 id="ftitle"></h2>
+    <label for="fT" data-t="lTitle"></label>
+    <input id="fT" required maxlength="60" data-tp="phTitle">
     <div class="two">
-      <div><label for="fS">Début</label><input id="fS" type="time" required></div>
-      <div><label for="fE">Fin</label><input id="fE" type="time" required></div>
+      <div><label for="fS" data-t="lStart"></label><input id="fS" type="time" required></div>
+      <div><label for="fE" data-t="lEnd"></label><input id="fE" type="time" required></div>
     </div>
-    <label>Catégorie</label>
+    <label data-t="lCat"></label>
     <div class="cats" id="fC"></div>
-    <div id="daysWrap"><label>Ajouter aussi à</label><div class="days-pick" id="fD"></div></div>
-    <label for="fN">Notes rapides</label>
-    <textarea id="fN" maxlength="200" placeholder="Optionnel"></textarea>
-    <button type="button" class="btn" id="fMiss" style="width:100%;margin-top:14px;color:#ffb4a8">Marquer raté</button>
+    <div id="daysWrap"><label data-t="lAlso"></label><div class="days-pick" id="fD"></div></div>
+    <label for="fN" data-t="lNotes"></label>
+    <textarea id="fN" maxlength="200" data-tp="phOpt"></textarea>
+    <button type="button" class="btn" id="fMiss" style="width:100%;margin-top:14px;color:#ffb4a8" data-t="markMissed"></button>
     <div class="acts">
-      <button type="button" class="btn del" id="fDel">Supprimer</button>
-      <button type="button" class="btn" id="fCancel">Annuler</button>
-      <button type="submit" class="btn pri">Enregistrer</button>
+      <button type="button" class="btn del" id="fDel" data-t="del"></button>
+      <button type="button" class="btn" id="fCancel" data-t="cancel"></button>
+      <button type="submit" class="btn pri" data-t="save"></button>
     </div>
   </form>
 </div>
@@ -239,13 +328,23 @@ summary .wt small{display:block;color:var(--mute);font-weight:600;font-size:13px
 <div class="scrim" id="menuScrim">
   <div class="sheet menu">
     <div class="grab"></div>
-    <h2>Options</h2>
-    <button class="btn" id="mDay">Décocher la journée</button>
-    <button class="btn" id="mWeek">Décocher toute la semaine</button>
-    <button class="btn" id="mData">Sauvegarder / transférer mes données</button>
-    <button class="btn" id="mDefault">Restaurer le planning d'exemple</button><button class="btn" id="mClear">Vider tout le planning (partir de zéro)</button>
-    <p>Les deux premières options gardent vos créneaux et retirent seulement les coches.</p>
-    <div class="acts"><button class="btn" id="mClose">Fermer</button></div>
+    <h2 data-t="settings"></h2>
+    <div class="setrow"><span data-t="lang"></span><div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></div></div>
+    <button class="btn" id="mTut" data-t="redoTut"></button>
+    <button class="btn" id="mNotif"></button>
+    <p data-t="notifNote"></p>
+    <h3 data-t="persoTitle"></h3>
+    <input id="pName" maxlength="24" data-tp="phPerso" data-ta="persoName">
+    <div class="sw" id="pSw"></div>
+    <h3 data-t="tabPlan"></h3>
+    <button class="btn" id="mDay" data-t="mDay"></button>
+    <button class="btn" id="mWeek" data-t="mWeek"></button>
+    <button class="btn" id="mData" data-t="mData"></button>
+    <button class="btn" id="mDefault" data-t="mDefault"></button>
+    <button class="btn" id="mClear" data-t="mClear"></button>
+    <p data-t="menuNote"></p>
+    <p data-t="installNote"></p>
+    <div class="acts"><button class="btn" id="mClose" data-t="close"></button></div>
   </div>
 </div>
 
@@ -254,28 +353,28 @@ summary .wt small{display:block;color:var(--mute);font-weight:600;font-size:13px
     <div class="grab"></div>
     <h2 id="askT"></h2>
     <p id="askP" style="color:var(--mute);margin:0"></p>
-    <div class="acts"><button class="btn" id="askNo">Annuler</button><button class="btn pri" id="askYes">Confirmer</button></div>
+    <div class="acts"><button class="btn" id="askNo" data-t="cancel"></button><button class="btn pri" id="askYes"></button></div>
   </div>
 </div>
 
 <div class="scrim" id="exScrim">
   <form class="sheet" id="exForm">
     <div class="grab"></div>
-    <h2 id="exTitle">Nouvel exercice</h2>
-    <label for="exN">Exercice</label>
-    <input id="exN" required maxlength="50" placeholder="Ex. Développé couché">
+    <h2 id="exTitle"></h2>
+    <label for="exN" data-t="lEx"></label>
+    <input id="exN" required maxlength="50" data-tp="phEx">
     <div class="two">
-      <div><label for="exS">Séries prévues</label><input id="exS" type="number" inputmode="numeric" min="1" max="20" required></div>
-      <div><label for="exF">Séries faites</label><input id="exF" type="number" inputmode="numeric" min="0" max="20"></div>
+      <div><label for="exS" data-t="lSets"></label><input id="exS" type="number" inputmode="numeric" min="1" max="20" required></div>
+      <div><label for="exF" data-t="lDone"></label><input id="exF" type="number" inputmode="numeric" min="0" max="20"></div>
     </div>
     <div class="two">
-      <div><label for="exR">Répétitions</label><input id="exR" maxlength="12" placeholder="Ex. 8-10"></div>
-      <div><label for="exK">Poids (kg)</label><input id="exK" type="number" inputmode="decimal" step="0.5" min="0" max="500" placeholder="Optionnel"></div>
+      <div><label for="exR" data-t="lReps"></label><input id="exR" maxlength="12" data-tp="phReps"></div>
+      <div><label for="exK" data-t="lKg"></label><input id="exK" type="number" inputmode="decimal" step="0.5" min="0" max="500" data-tp="phOpt"></div>
     </div>
     <div class="acts">
-      <button type="button" class="btn del" id="exDel">Supprimer</button>
-      <button type="button" class="btn" id="exCancel">Annuler</button>
-      <button type="submit" class="btn pri">Enregistrer</button>
+      <button type="button" class="btn del" id="exDel" data-t="del"></button>
+      <button type="button" class="btn" id="exCancel" data-t="cancel"></button>
+      <button type="submit" class="btn pri" data-t="save"></button>
     </div>
   </form>
 </div>
@@ -283,17 +382,17 @@ summary .wt small{display:block;color:var(--mute);font-weight:600;font-size:13px
 <div class="scrim" id="missScrim">
   <div class="sheet">
     <div class="grab"></div>
-    <h2 id="missT">Créneau raté</h2>
-    <p style="color:var(--mute);margin:0">Pénalité : 1h sans divertissement sur le téléphone ni jeux sur PC. Joker : tu annules la pénalité pour un imprévu, sans casser ta série (1 par semaine).</p>
-    <div class="acts"><button class="btn" id="mJok">Joker</button><button class="btn pri" id="mPen" style="background:#c0353c;border-color:#c0353c;color:#fff">Pénalité 1h</button></div>
-    <div class="acts" style="margin-top:8px"><button class="btn" id="mCancel">Annuler</button></div>
+    <h2 id="missT"></h2>
+    <p style="color:var(--mute);margin:0" data-t="missP"></p>
+    <div class="acts"><button class="btn" id="mJok"></button><button class="btn pri" id="mPen" style="background:#c0353c;border-color:#c0353c;color:#fff" data-t="pen1h"></button></div>
+    <div class="acts" style="margin-top:8px"><button class="btn" id="mCancel" data-t="cancel"></button></div>
   </div>
 </div>
 
 <div class="scrim" id="discScrim">
   <div class="sheet">
     <div class="grab"></div>
-    <h2>Discipline</h2>
+    <h2 data-t="discTitle"></h2>
     <div id="discBody"></div>
   </div>
 </div>
@@ -301,63 +400,209 @@ summary .wt small{display:block;color:var(--mute);font-weight:600;font-size:13px
 <div class="scrim" id="helpScrim">
   <div class="sheet">
     <div class="grab"></div>
-    <h2>Comment activer le vrai blocage</h2>
-    <p style="color:var(--mute);margin:0">Cette page ne peut pas verrouiller ton téléphone ou ton PC à la place du système. Le blocage se règle dans le système lui-même :</p>
+    <h2 data-t="helpH"></h2>
+    <p style="color:var(--mute);margin:0" data-t="helpP"></p>
     <ol class="help">
-      <li><b>iPhone, Temps d'écran :</b> Réglages › Temps d'écran › Limites d'app, avec Réseaux sociaux, Divertissement et Jeux à 1 min. Confie le code à quelqu'un d'autre. Sur Android : Bien-être numérique › Mode Concentration.</li>
-      <li><b>iPhone, Raccourcis :</b> Automatisation › App › « est ouverte » (TikTok, YouTube…) › Exécuter immédiatement › action « Aller à l'écran d'accueil ».</li>
-      <li><b>PC :</b> installe un bloqueur avec mode verrouillé, qui bloque Steam, Riot Client et Epic pendant 1h. Bloque seulement les launchers, pas l'anti-triche (Vanguard).</li>
+      <li data-th="help1"></li>
+      <li data-th="help2"></li>
+      <li data-th="help3"></li>
     </ol>
-    <div class="acts"><button class="btn" id="helpClose">Compris</button></div>
+    <div class="acts"><button class="btn" id="helpClose" data-t="gotIt"></button></div>
   </div>
 </div>
 
 <div class="scrim" id="dataScrim">
   <div class="sheet">
     <div class="grab"></div>
-    <h2>Mes données</h2>
-    <p style="color:var(--mute);margin:0;font-size:14px">Tes données restent sur cet appareil. Pour les passer sur un autre appareil ou dans l'appli installable : copie le code ici, puis colle-le là-bas dans « Importer ».</p>
-    <label for="dOut">Exporter</label>
+    <h2 data-t="dataH"></h2>
+    <p style="color:var(--mute);margin:0;font-size:14px" data-t="dataP"></p>
+    <label for="dOut" data-t="dExport"></label>
     <textarea id="dOut" readonly style="min-height:90px;font-size:13px"></textarea>
-    <div class="acts"><button class="btn pri" id="dCopy">Copier le code</button><button class="btn" id="dFile">Télécharger un fichier</button></div>
-    <label for="dIn">Importer (remplace les données actuelles)</label>
-    <textarea id="dIn" placeholder="Colle ici le code exporté" style="min-height:90px;font-size:13px"></textarea>
-    <div class="acts"><button class="btn" id="dPick">Choisir un fichier</button><button class="btn pri" id="dImp">Importer</button></div>
+    <div class="acts"><button class="btn pri" id="dCopy" data-t="dCopy"></button><button class="btn" id="dFile" data-t="dFile"></button></div>
+    <label for="dIn" data-t="dImportL"></label>
+    <textarea id="dIn" data-tp="dPaste" style="min-height:90px;font-size:13px"></textarea>
+    <div class="acts"><button class="btn" id="dPick" data-t="dPick"></button><button class="btn pri" id="dImp" data-t="dImp"></button></div>
     <input type="file" id="dFileIn" accept=".json,application/json,text/plain" hidden>
-    <div class="acts"><button class="btn" id="dClose">Fermer</button></div>
+    <div class="acts"><button class="btn" id="dClose" data-t="close"></button></div>
   </div>
 </div>
 
-<div class="toast" id="toast"><span id="toastT"></span><button id="toastB">Annuler</button></div>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastB"></button></div>
 
 <script>
 {
-const CATS={
-  cyber:{n:'Apprentissage'},ia:{n:'Projet perso'},sport:{n:'Sport / Cardio'},lecture:{n:'Lecture'},
-  travail:{n:'Travail / Études'},libre:{n:'Temps libre'},sommeil:{n:'Sommeil / Repos'}
-};
-const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+/* ===== Textes FR / EN ===== */
+const I18N={
+fr:{
+  days:['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'],
+  cycles:['Sèche','Prise de masse','Maintien','Recomposition'],
+  cat_cyber:"Apprentissage",cat_ia:"Projet perso",cat_sport:"Sport / Cardio",cat_lecture:"Lecture",cat_travail:"Travail / Études",cat_libre:"Temps libre",cat_sommeil:"Sommeil / Repos",cat_perso:"Perso",
+  prevDay:"Jour précédent",nextDay:"Jour suivant",discAria:"Discipline et pénalités",settings:"Réglages",
+  tabPlan:"Planning",tabProg:"Programme 3 mois",program:"Programme",
+  cnt:(d,n)=>`${d}/${n} créneaux validés`,newWeekQ:"Nouvelle semaine : repartir à zéro ?",reset:"Réinitialiser",
+  addAria:"Ajouter un créneau",today:"Aujourd'hui · ",live:"En cours",editAria:t=>`Modifier ${t}`,
+  chkDo:"Valider",chkUndo:"Annuler la validation",empty:"Aucun créneau. Touche + pour en ajouter.",
+  newSlot:"Nouveau créneau",editSlot:"Modifier le créneau",lTitle:"Titre",phTitle:"Ex. Révisions",lStart:"Début",lEnd:"Fin",
+  lCat:"Catégorie",lAlso:"Ajouter aussi à",lNotes:"Notes rapides",phOpt:"Optionnel",markMissed:"Marquer raté",
+  del:"Supprimer",cancel:"Annuler",save:"Enregistrer",undo:"Annuler",confirm:"Confirmer",close:"Fermer",
+  errSame:"La fin doit différer du début",slotAdded:"Créneau ajouté",slotEdited:"Créneau modifié",slotDeleted:"Créneau supprimé",
+  lang:"Langue",redoTut:"Refaire le tuto",
+  notifOn:"Rappels 10 min avant : activés (toucher pour couper)",notifOff:"Activer les rappels 10 min avant",
+  notifNote:"Une notification arrive 10 min avant chaque créneau du jour pas encore validé. Elle ne part que si l'appli est ouverte ou encore active en arrière-plan. Sur iPhone, il faut l'avoir ajoutée à l'écran d'accueil (iOS 16.4 ou plus).",
+  notifDenied:"Notifications refusées : autorise-les dans les réglages du navigateur",notifUnsup:"Notifications indisponibles ici : les rappels s'afficheront dans l'appli",
+  notifEnabled:"Rappels 10 min activés",notifDisabled:"Rappels coupés",notifBody:(t,s,m)=>`Dans ${m} min : ${t} (${s})`,
+  persoTitle:"Catégorie perso",persoName:"Nom de ta catégorie",phPerso:"Ex. Musique",persoColor:"Couleur",
+  mDay:"Décocher la journée",mWeek:"Décocher toute la semaine",mData:"Sauvegarder / transférer mes données",
+  mDefault:"Charger le planning d'exemple",mClear:"Vider tout le planning (partir de zéro)",
+  menuNote:"« Décocher » garde tes créneaux et retire seulement les coches.",
+  installNote:"Pour installer Lifetime : sur iPhone, Partager › Sur l'écran d'accueil ; sur Android, ⋮ › Installer l'application.",
+  dayReset:d=>`${d} remis à zéro`,weekQ:"Décocher toute la semaine ?",weekP:"Tes créneaux et exercices restent en place : seules les coches et les séries faites sont remises à zéro.",
+  weekReset:"Semaine remise à zéro",restoreQ:"Charger le planning d'exemple ?",restoreP:"Tous tes créneaux seront remplacés par un planning d'exemple à adapter.",restore:"Charger",
+  restored:"Planning d'exemple chargé",clearQ:"Vider tout le planning ?",clearP:"Tous les créneaux des 7 jours seront supprimés. Tu pourras en recréer avec le bouton +.",clear:"Vider",
+  cleared:"Planning vidé",newWeek:"Nouvelle semaine, c’est parti",
+  exNew:"Nouvel exercice",exEdit:"Modifier l’exercice",lEx:"Exercice",phEx:"Ex. Développé couché",lSets:"Séries prévues",lDone:"Séries faites",
+  lReps:"Répétitions",phReps:"Ex. 8-10",lKg:"Poids (kg)",exAdded:"Exercice ajouté",exEdited:"Exercice modifié",exDeleted:"Exercice supprimé",
+  cycleBtn:c=>`Cycle : ${c}`,cycleAria:c=>`Changer de cycle (actuel : ${c})`,exCount:(f,n)=>`Exercices (${f}/${n})`,seeLog:"Voir le carnet",
+  phCycle:"Objectif du cycle (ex. déficit léger, cardio 20 min)",cycleGoal:c=>`Objectif du cycle ${c}`,reps:r=>r+' reps',tapEdit:"Toucher pour modifier",
+  decAria:"Retirer une série",incAria:"Ajouter une série",cntAria:(f,s)=>`${f} séries sur ${s}, toucher pour tout cocher ou décocher`,
+  noEx:(d,c)=>`Aucun exercice le ${d} pour le cycle ${c}.`,addEx:"+ Exercice",copyAria:"Copier la séance d'un autre jour",copyFrom:"Copier la séance de…",
+  exos:n=>`${n} exos`,noOther:"Aucune autre séance",copied:d=>`Séance du ${d} copiée`,replaceQ:d=>`Remplacer la séance du ${d} ?`,
+  replaceP:(n,d)=>`Les ${n} exercices actuels seront remplacés par ceux du ${d} (séries remises à 0).`,replace:"Remplacer",cycleT:c=>`Cycle : ${c}`,
+  missedJ:"Créneau raté · joker utilisé",missedP:"Créneau raté · pénalité appliquée",notDone:"Créneau non validé",pen1h:"Pénalité 1h",
+  jokerN:j=>`Joker ${j}/3`,jokerBtn:j=>`Joker (${j}/3)`,penExt:"Pénalité prolongée d’1h",penStart:"Pénalité 1h lancée",noJoker:"Plus de joker cette semaine",
+  jokerUsed:"Joker utilisé, série intacte",penCancel:"Pénalité annulée par le joker",penClosed:"Pénalité close",
+  penActive:"PÉNALITÉ ACTIVE : Divertissement tél. & jeux PC bloqués",penOver:"Pénalité terminée · touche pour clore",finished:"Terminé",
+  discTitle:"Discipline",
+  discNote:"Une page web ne peut pas verrouiller ton iPhone ou ton PC à la place du système. Cette app sert de <b>centre de contrôle et de minuteur de pénalité</b> : c'est toi qui appliques les règles ci-dessous.",
+  howTo:"Comment activer le vrai blocage →",penKick:"Pénalité active · Divertissement tél. & jeux PC bloqués",missedList:t=>`Créneau(x) raté(s) : ${t}`,
+  catchUp:"Mini-rattrapage fait (ex. 20 min du créneau raté) : permet de clore avant la fin",useJoker:"Utiliser un joker",closePen:"Clore la pénalité",
+  noPen:"Aucune pénalité en cours.",noPenP:c=>`Un rappel s'affiche sur les créneaux prioritaires terminés et non validés (${c}). Tu peux aussi toucher un créneau puis « Marquer raté ».`,
+  jokers:"Jokers dispo",streak:"Série sans pénalité",dayN:n=>n+' j',jokerReload:"Les 3 jokers se rechargent chaque lundi.",
+  rulesH:"Règles à appliquer pendant une pénalité",noRules:"Aucune règle.",phRule:"Ex. PC : League of Legends interdit",newRule:"Nouvelle règle",add:"Ajouter",
+  delRule:"Supprimer cette règle",histH:"Historique",histJ:"Joker",histP:"Pénalité 1h",histR:" (+ rattrapage)",nothing:"Rien pour l’instant.",
+  missT:t=>`Créneau raté : ${t}`,missP:"Pénalité : 1h sans divertissement sur le téléphone ni jeux sur PC. Joker : tu annules la pénalité pour un imprévu, sans casser ta série (3 par semaine).",
+  helpH:"Comment activer le vrai blocage",helpP:"Cette page ne peut pas verrouiller ton téléphone ou ton PC à la place du système. Le blocage se règle dans le système lui-même :",
+  help1:"<b>iPhone, Temps d'écran :</b> Réglages › Temps d'écran › Limites d'app, avec Réseaux sociaux, Divertissement et Jeux à 1 min. Confie le code à quelqu'un d'autre. Sur Android : Bien-être numérique › Mode Concentration.",
+  help2:"<b>iPhone, Raccourcis :</b> Automatisation › App › « est ouverte » (TikTok, YouTube…) › Exécuter immédiatement › action « Aller à l'écran d'accueil ».",
+  help3:"<b>PC :</b> installe un bloqueur avec mode verrouillé, qui bloque Steam, Riot Client et Epic pendant 1h. Bloque seulement les launchers, pas l'anti-triche (Vanguard).",
+  gotIt:"Compris",
+  dataH:"Mes données",dataP:"Tes données restent sur cet appareil. Pour les passer sur un autre appareil : copie le code ici, puis colle-le là-bas dans « Importer ».",
+  dExport:"Exporter",dCopy:"Copier le code",dFile:"Télécharger un fichier",dImportL:"Importer (remplace les données actuelles)",dPaste:"Colle ici le code exporté",
+  dPick:"Choisir un fichier",dImp:"Importer",copiedCode:"Code copié",selectCopy:"Sélectionné : fais Copier",badCode:"Code invalide",noStore:"Stockage indisponible",
+  impQ:"Importer ces données ?",impP:"Le planning, les coches, le carnet sport et les pénalités de cet appareil seront remplacés.",
+  /* tutoriel */
+  tutKick:n=>`Étape ${n} sur 3`,skip:"Passer le tuto",next:"Suivant",back:"Retour",validate:"Valider mon 1er bloc",
+  tut1H:"Ajoute ton premier bloc",tut1P:"Ton planning est vierge. Un bloc = une activité à un horaire précis. Commence par lui donner un titre :",
+  chips:['Sport','Révisions','Travail','Lecture'],tut1Hint:"Ensuite, le bouton + en bas à droite te servira à ajouter tous les autres blocs.",
+  tut2H:"Définis l'heure",tut2P:"À quelle heure ce bloc commence-t-il et finit-il ?",
+  tut3H:"Choisis la catégorie",tut3P:"La catégorie donne sa couleur au bloc. Choisis « Perso » pour créer la tienne.",
+  errTitle:"Écris un titre d'au moins 2 caractères.",errTime:"Choisis une heure de début et une heure de fin.",
+  errOrder:"L'heure de fin doit être après l'heure de début (ex. 18:00 → 19:00).",errCat:"Choisis une catégorie pour continuer.",
+  preview:"Aperçu",tpTitle:"Ton bloc",tpNoCat:"Catégorie ?",tpDay:d=>`Sera ajouté au planning du ${d}`,
+  tutDone:"Bravo, ton 1er bloc est créé ! Le planning est à toi.",tutNotif:"Rappels 10 min",tutSkipped:"Tuto passé : touche + pour ajouter un bloc."
+},
+en:{
+  days:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
+  cycles:['Cut','Bulk','Maintenance','Recomp'],
+  cat_cyber:"Learning",cat_ia:"Side project",cat_sport:"Sport / Cardio",cat_lecture:"Reading",cat_travail:"Work / School",cat_libre:"Free time",cat_sommeil:"Sleep / Rest",cat_perso:"Custom",
+  prevDay:"Previous day",nextDay:"Next day",discAria:"Discipline and penalties",settings:"Settings",
+  tabPlan:"Schedule",tabProg:"3-month program",program:"Program",
+  cnt:(d,n)=>`${d}/${n} blocks done`,newWeekQ:"New week: start fresh?",reset:"Reset",
+  addAria:"Add a block",today:"Today · ",live:"Now",editAria:t=>`Edit ${t}`,
+  chkDo:"Mark as done",chkUndo:"Undo",empty:"No blocks yet. Tap + to add one.",
+  newSlot:"New block",editSlot:"Edit block",lTitle:"Title",phTitle:"E.g. Revision",lStart:"Start",lEnd:"End",
+  lCat:"Category",lAlso:"Also add to",lNotes:"Quick notes",phOpt:"Optional",markMissed:"Mark as missed",
+  del:"Delete",cancel:"Cancel",save:"Save",undo:"Undo",confirm:"Confirm",close:"Close",
+  errSame:"End must differ from start",slotAdded:"Block added",slotEdited:"Block updated",slotDeleted:"Block deleted",
+  lang:"Language",redoTut:"Replay the tutorial",
+  notifOn:"10-min reminders: on (tap to turn off)",notifOff:"Turn on 10-min reminders",
+  notifNote:"You get a notification 10 min before each of today's blocks not yet done. It only fires while the app is open or still active in the background. On iPhone, the app must be added to the Home Screen (iOS 16.4 or later).",
+  notifDenied:"Notifications blocked: allow them in your browser settings",notifUnsup:"Notifications aren't available here: reminders will show inside the app",
+  notifEnabled:"10-min reminders on",notifDisabled:"Reminders off",notifBody:(t,s,m)=>`In ${m} min: ${t} (${s})`,
+  persoTitle:"Custom category",persoName:"Your category name",phPerso:"E.g. Music",persoColor:"Colour",
+  mDay:"Uncheck this day",mWeek:"Uncheck the whole week",mData:"Back up / transfer my data",
+  mDefault:"Load the sample schedule",mClear:"Clear the whole schedule (start from scratch)",
+  menuNote:"“Uncheck” keeps your blocks and only removes the ticks.",
+  installNote:"To install Lifetime: on iPhone, Share › Add to Home Screen; on Android, ⋮ › Install app.",
+  dayReset:d=>`${d} reset`,weekQ:"Uncheck the whole week?",weekP:"Your blocks and exercises stay: only ticks and completed sets are reset.",
+  weekReset:"Week reset",restoreQ:"Load the sample schedule?",restoreP:"All your blocks will be replaced by a sample schedule you can adapt.",restore:"Load",
+  restored:"Sample schedule loaded",clearQ:"Clear the whole schedule?",clearP:"All blocks on all 7 days will be deleted. You can add new ones with the + button.",clear:"Clear",
+  cleared:"Schedule cleared",newWeek:"New week, let's go",
+  exNew:"New exercise",exEdit:"Edit exercise",lEx:"Exercise",phEx:"E.g. Bench press",lSets:"Planned sets",lDone:"Sets done",
+  lReps:"Reps",phReps:"E.g. 8-10",lKg:"Weight (kg)",exAdded:"Exercise added",exEdited:"Exercise updated",exDeleted:"Exercise deleted",
+  cycleBtn:c=>`Cycle: ${c}`,cycleAria:c=>`Change cycle (current: ${c})`,exCount:(f,n)=>`Exercises (${f}/${n})`,seeLog:"Open workout log",
+  phCycle:"Cycle goal (e.g. slight deficit, 20 min cardio)",cycleGoal:c=>`${c} cycle goal`,reps:r=>r+' reps',tapEdit:"Tap to edit",
+  decAria:"Remove a set",incAria:"Add a set",cntAria:(f,s)=>`${f} of ${s} sets, tap to check or uncheck all`,
+  noEx:(d,c)=>`No exercise on ${d} for the ${c} cycle.`,addEx:"+ Exercise",copyAria:"Copy another day's session",copyFrom:"Copy session from…",
+  exos:n=>`${n} ex.`,noOther:"No other session",copied:d=>`${d} session copied`,replaceQ:d=>`Replace ${d}'s session?`,
+  replaceP:(n,d)=>`The ${n} current exercises will be replaced by ${d}'s (sets reset to 0).`,replace:"Replace",cycleT:c=>`Cycle: ${c}`,
+  missedJ:"Missed · joker used",missedP:"Missed · penalty applied",notDone:"Block not done",pen1h:"1h penalty",
+  jokerN:j=>`Joker ${j}/3`,jokerBtn:j=>`Joker (${j}/3)`,penExt:"Penalty extended by 1h",penStart:"1h penalty started",noJoker:"No jokers left this week",
+  jokerUsed:"Joker used, streak intact",penCancel:"Penalty cancelled by a joker",penClosed:"Penalty closed",
+  penActive:"PENALTY ACTIVE: phone entertainment & PC games blocked",penOver:"Penalty over · tap to close",finished:"Done",
+  discTitle:"Discipline",
+  discNote:"A web page can't lock your iPhone or PC in place of the system. This app is your <b>control centre and penalty timer</b>: you apply the rules below yourself.",
+  howTo:"How to set up real blocking →",penKick:"Penalty active · phone entertainment & PC games blocked",missedList:t=>`Missed block(s): ${t}`,
+  catchUp:"Mini catch-up done (e.g. 20 min of the missed block): lets you close early",useJoker:"Use a joker",closePen:"Close the penalty",
+  noPen:"No penalty running.",noPenP:c=>`A reminder appears on priority blocks that ended without being done (${c}). You can also tap a block, then “Mark as missed”.`,
+  jokers:"Jokers left",streak:"Penalty-free streak",dayN:n=>n+' d',jokerReload:"The 3 jokers refill every Monday.",
+  rulesH:"Rules to apply during a penalty",noRules:"No rules.",phRule:"E.g. PC: no League of Legends",newRule:"New rule",add:"Add",
+  delRule:"Delete this rule",histH:"History",histJ:"Joker",histP:"1h penalty",histR:" (+ catch-up)",nothing:"Nothing yet.",
+  missT:t=>`Missed: ${t}`,missP:"Penalty: 1h with no phone entertainment and no PC games. Joker: cancel the penalty for something unexpected without breaking your streak (3 per week).",
+  helpH:"How to set up real blocking",helpP:"This page can't lock your phone or PC in place of the system. Blocking is set up in the system itself:",
+  help1:"<b>iPhone, Screen Time:</b> Settings › Screen Time › App Limits, with Social, Entertainment and Games at 1 min. Give the passcode to someone else. On Android: Digital Wellbeing › Focus mode.",
+  help2:"<b>iPhone, Shortcuts:</b> Automation › App › “Is Opened” (TikTok, YouTube…) › Run Immediately › action “Go to Home Screen”.",
+  help3:"<b>PC:</b> install a blocker with a locked mode that blocks Steam, Riot Client and Epic for 1h. Block only the launchers, not the anti-cheat (Vanguard).",
+  gotIt:"Got it",
+  dataH:"My data",dataP:"Your data stays on this device. To move it to another device: copy the code here, then paste it there in “Import”.",
+  dExport:"Export",dCopy:"Copy code",dFile:"Download a file",dImportL:"Import (replaces current data)",dPaste:"Paste the exported code here",
+  dPick:"Choose a file",dImp:"Import",copiedCode:"Code copied",selectCopy:"Selected: tap Copy",badCode:"Invalid code",noStore:"Storage unavailable",
+  impQ:"Import this data?",impP:"The schedule, ticks, workout log and penalties on this device will be replaced.",
+  tutKick:n=>`Step ${n} of 3`,skip:"Skip tutorial",next:"Next",back:"Back",validate:"Confirm my 1st block",
+  tut1H:"Add your first block",tut1P:"Your schedule is empty. A block = one activity at a set time. Start by giving it a title:",
+  chips:['Workout','Revision','Work','Reading'],tut1Hint:"Afterwards, the + button at the bottom right adds all your other blocks.",
+  tut2H:"Set the time",tut2P:"When does this block start and end?",
+  tut3H:"Pick a category",tut3P:"The category gives the block its colour. Pick “Custom” to make your own.",
+  errTitle:"Type a title of at least 2 characters.",errTime:"Pick a start time and an end time.",
+  errOrder:"End time must be after start time (e.g. 18:00 → 19:00).",errCat:"Pick a category to continue.",
+  preview:"Preview",tpTitle:"Your block",tpNoCat:"Category?",tpDay:d=>`Will be added to ${d}`,
+  tutDone:"Nice, your first block is set! The schedule is yours.",tutNotif:"10-min reminders",tutSkipped:"Tutorial skipped: tap + to add a block."
+}};
+
 const KEY='lifetime-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let uid=0;const nid=()=>Date.now().toString(36)+(uid++).toString(36)+Math.random().toString(36).slice(2,5);
 const S=(s,e,t,c,n='')=>({id:nid(),s,e,t,c,n,d:false});
+const emptyDays=()=>({0:[],1:[],2:[],3:[],4:[],5:[],6:[]});
+
+let LANG=/^fr/i.test(navigator.language||'fr')||!/^en/i.test(navigator.language||'')?'fr':'en';
+const t=(k,...a)=>{const v=I18N[LANG][k]??I18N.fr[k]??k;return typeof v==='function'?v(...a):v};
+const L=(fr,en)=>LANG==='en'?en:fr;
+const DY=()=>I18N[LANG].days;
+const dl=i=>LANG==='fr'?DY()[i].toLowerCase():DY()[i];
+const LOC=()=>LANG==='en'?'en-GB':'fr-FR';
+
+/* catégories : clés internes fixes, noms traduits */
+const CK=['cyber','ia','sport','lecture','travail','libre','sommeil','perso'];
+const CO={};/* noms imposés par un programme importé */
+const SW=['#f472b6','#60a5fa','#a3e635','#fb7185','#facc15','#2dd4bf','#c084fc','#94a3b8'];
 
 function defaults(){
   const wk=sport=>[
-    S('07:00','07:30','Réveil & préparation','sommeil'),
-    sport?S('07:30','08:30','Sport','sport','Exemple : à adapter'):S('07:30','08:30','Petit-déj & trajet','libre'),
-    S('09:00','17:00','Travail / Études','travail'),
-    S('18:00','19:00','Projet perso','ia','Ton projet du moment'),
-    S('19:00','20:00','Lecture','lecture'),
-    S('20:00','21:00','Apprentissage','cyber','Cours, langue, compétence…'),
-    S('21:00','22:30','Temps libre','libre'),
-    S('23:00','07:00','Sommeil','sommeil')];
-  const we=()=>[S('09:00','10:00','Réveil tranquille','sommeil'),S('10:00','12:00','Sport ou balade','sport'),
-    S('12:00','14:00','Déjeuner & repos','libre'),S('14:00','15:00','Projet perso','ia'),S('15:00','19:00','Loisirs','libre'),
-    S('19:00','20:00','Lecture','lecture'),S('20:00','21:00','Apprentissage','cyber','Révision de la semaine'),
-    S('21:00','23:30','Soirée libre','libre'),S('23:30','09:00','Sommeil','sommeil')];
-  const sun=we();sun[sun.length-1]=S('23:00','07:00','Sommeil','sommeil','Reprise demain');
+    S('07:00','07:30',L('Réveil & préparation','Wake up & get ready'),'sommeil'),
+    sport?S('07:30','08:30',L('Sport','Workout'),'sport',L('Exemple : à adapter','Example: adjust it')):S('07:30','08:30',L('Petit-déj & trajet','Breakfast & commute'),'libre'),
+    S('09:00','17:00',L('Travail / Études','Work / School'),'travail'),
+    S('18:00','19:00',L('Projet perso','Side project'),'ia',L('Ton projet du moment','Your current project')),
+    S('19:00','20:00',L('Lecture','Reading'),'lecture'),
+    S('20:00','21:00',L('Apprentissage','Learning'),'cyber',L('Cours, langue, compétence…','Course, language, skill…')),
+    S('21:00','22:30',L('Temps libre','Free time'),'libre'),
+    S('23:00','07:00',L('Sommeil','Sleep'),'sommeil')];
+  const we=()=>[S('09:00','10:00',L('Réveil tranquille','Slow morning'),'sommeil'),S('10:00','12:00',L('Sport ou balade','Workout or walk'),'sport'),
+    S('12:00','14:00',L('Déjeuner & repos','Lunch & rest'),'libre'),S('14:00','15:00',L('Projet perso','Side project'),'ia'),S('15:00','19:00',L('Loisirs','Hobbies'),'libre'),
+    S('19:00','20:00',L('Lecture','Reading'),'lecture'),S('20:00','21:00',L('Apprentissage','Learning'),'cyber',L('Révision de la semaine','Weekly review')),
+    S('21:00','23:30',L('Soirée libre','Free evening'),'libre'),S('23:30','09:00',L('Sommeil','Sleep'),'sommeil')];
+  const sun=we();sun[sun.length-1]=S('23:00','07:00',L('Sommeil','Sleep'),'sommeil',L('Reprise demain','Back to it tomorrow'));
   return{0:wk(1),1:wk(0),2:wk(1),3:wk(0),4:wk(1),5:we(),6:sun};
 }
 const weekKey=d=>{const m=monday(d);return m.getFullYear()+'-'+(m.getMonth()+1)+'-'+m.getDate()};
@@ -365,39 +610,46 @@ function monday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.
 const todayIdx=()=>(new Date().getDay()+6)%7;
 
 let st;
-function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.days)return r}catch(e){}return{days:defaults(),week:weekKey(new Date())}}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.days)return r}catch(e){}return{days:emptyDays(),week:weekKey(new Date())}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 st=load();
-if(st.week!==weekKey(new Date())&&!Object.values(st.days).some(l=>l.some(x=>x.d))){st.week=weekKey(new Date());save()}
+if(st.lang==='fr'||st.lang==='en')LANG=st.lang;else st.lang=LANG;
+for(let i=0;i<7;i++)st.days[i]??=[];
+if(st.week!==weekKey(new Date())&&!Object.values(st.days).some(l=>l.some(x=>x.d))){st.week=weekKey(new Date())}
+if(!st.cp)st.cp={n:'',col:SW[0]};
+if(!st.nt)st.nt={on:false,sent:{}};
+save();
 let cur=todayIdx();
+const cn=k=>k==='perso'?(st.cp.n.trim()||t('cat_perso')):(CO[k]||t('cat_'+k));
+const applyPerso=()=>document.documentElement.style.setProperty('--perso',st.cp.col);
+applyPerso();
 
-/* ===== Programme 12 semaines ===== */
-/* c : Lun→Ven + Sam matin (lab) · i : Lun→Dim · "€" = tâche revenus · j : jalon */
+/* ===== Programme 12 semaines (seulement si importé) ===== */
 let PROG=[],MONTHS=[],PORT=[],RULES=[],PISTES=[],DEAL=[],FOOT='',SUB='',HS=['',''];
-if(st.pd){({PROG,MONTHS,PORT,RULES,PISTES,DEAL,FOOT,SUB,HS}=st.pd);if(st.pd.cats)for(const k in st.pd.cats)if(CATS[k])CATS[k].n=st.pd.cats[k]}
+if(st.pd){({PROG,MONTHS,PORT,RULES,PISTES,DEAL,FOOT,SUB,HS}=st.pd);if(st.pd.cats)for(const k in st.pd.cats)if(CK.includes(k))CO[k]=st.pd.cats[k]}
 if(!st.prog)st.prog={start:'2026-12-21',jal:{},port:{},pause:false};
 
 /* ===== Carnet sport : log[cycle][jour] = [{id,n,s,f,r,k}] ===== */
-const CYCLES=['Sèche','Prise de masse','Maintien','Recomposition'];
+const CYCLES=I18N.fr.cycles;/* clés internes (FR) */
+const cyN=c=>{const i=CYCLES.indexOf(c);return i<0?c:I18N[LANG].cycles[i]};
 if(!st.sport)st.sport={cycle:'Maintien',note:{},log:{}};
 const exList=(d=cur,c=st.sport.cycle)=>((st.sport.log[c]??={})[d]??=[]);
 let carOpen=false;
 function carnet(){
-  const c=st.sport.cycle,L=exList(),full=L.filter(e=>e.f>=e.s).length;
+  const c=st.sport.cycle,cc=cyN(c),L2=exList(),full=L2.filter(e=>e.f>=e.s).length;
   const others=[0,1,2,3,4,5,6].filter(d=>d!==cur&&(st.sport.log[c]?.[d]||[]).length);
   return`<div class="carnet">
-    <div class="chead"><button class="cyc" data-cyc aria-label="Changer de cycle (actuel : ${esc(c)})">Cycle : ${esc(c)}</button>
-    <button class="ctog" data-ctog aria-expanded="${carOpen}"><span>${L.length?`Exercices (${full}/${L.length})`:'Voir le carnet'}</span><span aria-hidden="true">${carOpen?'▴':'▾'}</span></button></div>
-    ${carOpen?`<input class="cnote" data-cnote maxlength="80" value="${esc(st.sport.note[c]||'')}" placeholder="Objectif du cycle (ex. déficit léger, cardio 20 min)" aria-label="Objectif du cycle ${esc(c)}">
-    ${L.map(e=>`<div class="ex${e.f>=e.s?' full':''}">
-      <button class="exn" data-exedit="${e.id}">${esc(e.n)}<small>${esc([e.r&&e.r+' reps',e.k!==''&&e.k!=null?e.k+' kg':''].filter(Boolean).join(' · ')||'Toucher pour modifier')}</small></button>
-      <div class="ctr"><button class="pm" data-dec="${e.id}" aria-label="Retirer une série">−</button><button class="cnt" data-exfull="${e.id}" aria-label="${e.f} séries sur ${e.s}, toucher pour tout cocher ou décocher">${e.f}/${e.s}</button><button class="pm" data-inc="${e.id}" aria-label="Ajouter une série">+</button></div>
-    </div>`).join('')||`<p class="note" style="margin:10px 0 0">Aucun exercice le ${DAYS[cur].toLowerCase()} pour le cycle ${esc(c)}.</p>`}
-    <div class="cact"><button class="addex" data-exadd>+ Exercice</button>
-    <select data-copy aria-label="Copier la séance d'un autre jour"><option value="">Copier la séance de…</option>${others.map(d=>`<option value="${d}">${DAYS[d]} (${st.sport.log[c][d].length} exos)</option>`).join('')}${others.length?'':'<option disabled>Aucune autre séance</option>'}</select></div>`:''}
+    <div class="chead"><button class="cyc" data-cyc aria-label="${esc(t('cycleAria',cc))}">${esc(t('cycleBtn',cc))}</button>
+    <button class="ctog" data-ctog aria-expanded="${carOpen}"><span>${L2.length?esc(t('exCount',full,L2.length)):esc(t('seeLog'))}</span><span aria-hidden="true">${carOpen?'▴':'▾'}</span></button></div>
+    ${carOpen?`<input class="cnote" data-cnote maxlength="80" value="${esc(st.sport.note[c]||'')}" placeholder="${esc(t('phCycle'))}" aria-label="${esc(t('cycleGoal',cc))}">
+    ${L2.map(e=>`<div class="ex${e.f>=e.s?' full':''}">
+      <button class="exn" data-exedit="${e.id}">${esc(e.n)}<small>${esc([e.r&&t('reps',e.r),e.k!==''&&e.k!=null?e.k+' kg':''].filter(Boolean).join(' · ')||t('tapEdit'))}</small></button>
+      <div class="ctr"><button class="pm" data-dec="${e.id}" aria-label="${esc(t('decAria'))}">−</button><button class="cnt" data-exfull="${e.id}" aria-label="${esc(t('cntAria',e.f,e.s))}">${e.f}/${e.s}</button><button class="pm" data-inc="${e.id}" aria-label="${esc(t('incAria'))}">+</button></div>
+    </div>`).join('')||`<p class="note" style="margin:10px 0 0">${esc(t('noEx',dl(cur),cc))}</p>`}
+    <div class="cact"><button class="addex" data-exadd>${esc(t('addEx'))}</button>
+    <select data-copy aria-label="${esc(t('copyAria'))}"><option value="">${esc(t('copyFrom'))}</option>${others.map(d=>`<option value="${d}">${DY()[d]} (${esc(t('exos',st.sport.log[c][d].length))})</option>`).join('')}${others.length?'':`<option disabled>${esc(t('noOther'))}</option>`}</select></div>`:''}
   </div>`;
 }
-if(!st.v){st.v=2;save()}if(0){const s=st.days[5]?.find(x=>x.s==='10:00'&&x.t==='Temps libre / sorties');if(s)Object.assign(s,{t:'Lab pratique (bonus)',c:'cyber',n:'Le seul long bloc de la semaine : labs, projets'});save()}
 
 const pDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const weekOf=d=>Math.floor(Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-pDate(st.prog.start))/864e5)/7)+1;
@@ -409,10 +661,10 @@ function focusOf(x,i){
   const d=monday(new Date());d.setDate(d.getDate()+i);const n=weekOf(d);
   if(n>12)return'';
   if(n<1)return`<span class="focus"><b>Avant-programme ·</b> lire la roadmap (onglet Programme), installer VirtualBox</span>`;
-  const w=PROG[n-1];let t;
-  if(x.c==='cyber')t=i<5?w.c[i]:i===5?(mins(x.s)<900?w.c[5]:'Révision de la semaine + fiche'):'Bilan S'+n+' · jalon : '+w.j;
-  else t=iaTxt(w.i[i]);
-  return`<span class="focus"><b>S${n} ·</b> ${esc(t)}</span>`;
+  const w=PROG[n-1];let tx;
+  if(x.c==='cyber')tx=i<5?w.c[i]:i===5?(mins(x.s)<900?w.c[5]:'Révision de la semaine + fiche'):'Bilan S'+n+' · jalon : '+w.j;
+  else tx=iaTxt(w.i[i]);
+  return`<span class="focus"><b>S${n} ·</b> ${esc(tx)}</span>`;
 }
 const D3=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
 const ck=(attr,on,txt)=>`<button class="ck" ${attr} aria-pressed="${!!on}"><i>✓</i><span>${esc(txt)}</span></button>`;
@@ -471,45 +723,71 @@ let view=location.hash==='#programme'?'p':'d';
 const setView=v=>{view=v;location.hash=v==='p'?'programme':'planning';render();scrollTo(0,0)};
 addEventListener('hashchange',()=>{const v=location.hash==='#programme'?'p':'d';if(v!==view){view=v;render()}});
 
-const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const mins=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
 const dur=(s,e)=>{let d=mins(e)-mins(s);if(d<=0)d+=1440;const h=Math.floor(d/60),m=d%60;return(h?h+'h':'')+(m?String(m).padStart(h?2:1,'0')+(h?'':' min'):'')};
 const sorted=i=>[...st.days[i]].sort((a,b)=>mins(a.s)-mins(b.s));
-function isLive(x){const n=new Date(),t=n.getHours()*60+n.getMinutes(),s=mins(x.s),e=mins(x.e);return e>s?t>=s&&t<e:t>=s||t<e}
+function isLive(x){const n=new Date(),tm=n.getHours()*60+n.getMinutes(),s=mins(x.s),e=mins(x.e);return e>s?tm>=s&&tm<e:tm>=s||tm<e}
 
 function render(){
   $('vD').parentElement.style.display=PROG.length?'':'none';if(!PROG.length)view='d';
   document.body.classList.toggle('pv',view==='p');
   $('vD').className=view==='d'?'on':'';$('vP').className=view==='p'?'on':'';
   $('vD').setAttribute('aria-selected',view==='d');$('vP').setAttribute('aria-selected',view==='p');
-  if(view==='p'){$('dname').firstChild.nodeValue='Programme';$('ddate').textContent=SUB;renderProg();return}
+  if(view==='p'){$('dname').firstChild.nodeValue=t('program');$('ddate').textContent=SUB;renderProg();return}
   const list=sorted(cur),done=list.filter(x=>x.d).length,p=list.length?Math.round(done/list.length*100):0;
   const m=monday(new Date());m.setDate(m.getDate()+cur);
-  $('dname').firstChild.nodeValue=DAYS[cur];
-  $('ddate').textContent=(cur===todayIdx()?"Aujourd'hui · ":'')+m.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+  $('dname').firstChild.nodeValue=DY()[cur];
+  $('ddate').textContent=(cur===todayIdx()?t('today'):'')+m.toLocaleDateString(LOC(),{day:'numeric',month:'long'});
   $('pct').textContent=p+'%';
-  $('cnt').textContent=done+'/'+list.length+' créneaux validés';
+  $('cnt').textContent=t('cnt',done,list.length);
   $('barfill').style.width=p+'%';
-  $('days').innerHTML=DAYS.map((d,i)=>{const l=st.days[i],k=l.length?l.filter(x=>x.d).length/l.length*100:0;
+  $('days').innerHTML=DY().map((d,i)=>{const l=st.days[i],k=l.length?l.filter(x=>x.d).length/l.length*100:0;
     return`<button class="day${i===cur?' on':''}${i===todayIdx()?' today':''}" data-i="${i}" aria-label="${d}">${d.slice(0,3)}<span class="mini"><i style="width:${k}%"></i></span></button>`}).join('');
   const live=cur===todayIdx();
-  $('list').innerHTML=list.length?list.map(x=>{const L=live&&isLive(x)&&!x.d;
-    return`<article class="slot${x.d?' done':''}${L?' live':''}" style="--c:var(--${x.c})" data-id="${x.id}">
-      <button class="main" data-edit="${x.id}" aria-label="Modifier ${esc(x.t)}">
-        <span class="time">${x.s} – ${x.e} <span class="dur">${dur(x.s,x.e)}</span>${L?'<span class="now">En cours</span>':''}</span>
+  $('list').innerHTML=list.length?list.map(x=>{const Lv=live&&isLive(x)&&!x.d;
+    return`<article class="slot${x.d?' done':''}${Lv?' live':''}" style="--c:var(--${CK.includes(x.c)?x.c:'cyber'})" data-id="${x.id}">
+      <button class="main" data-edit="${x.id}" aria-label="${esc(t('editAria',x.t))}">
+        <span class="time">${x.s} – ${x.e} <span class="dur">${dur(x.s,x.e)}</span>${Lv?`<span class="now">${t('live')}</span>`:''}</span>
         <span class="title">${esc(x.t)}</span>
         ${x.n?`<span class="note">${esc(x.n)}</span>`:''}
         ${focusOf(x,cur)}
-        <span><span class="tag">${CATS[x.c]?.n||''}</span></span>
+        <span><span class="tag">${esc(cn(x.c))}</span></span>
       </button>
-      <button class="chk" data-chk="${x.id}" aria-label="${x.d?'Annuler la validation':'Valider'}" aria-pressed="${x.d}">
+      <button class="chk" data-chk="${x.id}" aria-label="${x.d?t('chkUndo'):t('chkDo')}" aria-pressed="${x.d}">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
       ${x.c==='sport'?carnet():''}
       ${remind(x)}
-    </article>`}).join(''):'<p class="empty">Aucun créneau. Touchez + pour en ajouter.</p>';
+    </article>`}).join(''):`<p class="empty">${esc(t('empty'))}</p>`;
   $('banner').classList.toggle('open',st.week!==weekKey(new Date())&&Object.values(st.days).some(l=>l.some(x=>x.d)));
 }
 
-$('legend').innerHTML=Object.entries(CATS).map(([k,v])=>`<span class="tag" style="--c:var(--${k})">${v.n}</span>`).join('');
+/* catégories (légende + formulaire) */
+let editId=null,cat='cyber',extra=new Set();
+function paintCatUI(){
+  $('legend').innerHTML=CK.map(k=>`<span class="tag" style="--c:var(--${k})">${esc(cn(k))}</span>`).join('');
+  $('fC').innerHTML=CK.map(k=>`<button type="button" class="cat" data-c="${k}" style="--c:var(--${k})">${esc(cn(k))}</button>`).join('');
+  paintCats();
+}
+const paintCats=()=>$('fC').querySelectorAll('.cat').forEach(b=>{const on=b.dataset.c===cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+const swatches=sel=>SW.map(c=>`<button type="button" data-sw="${c}" style="--s:${c}" class="${c===sel?'on':''}" aria-pressed="${c===sel}" aria-label="${c}"></button>`).join('');
+
+/* textes statiques */
+function applyStatic(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
+  document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
+  document.querySelectorAll('[data-th]').forEach(e=>e.innerHTML=t(e.dataset.th));
+  document.querySelectorAll('[data-lang]').forEach(b=>{const on=b.dataset.lang===LANG;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('toastB').textContent=t('undo');
+}
+function setLang(l){
+  if(l===LANG)return;LANG=l;st.lang=l;save();
+  applyStatic();paintCatUI();paintMenu();render();
+  if($('tutScrim').classList.contains('open'))paintTut();
+  if($('discScrim').classList.contains('open'))renderDisc();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)});
 
 /* navigation */
 const go=d=>{cur=(cur+d+7)%7;render();window.scrollTo({top:0})};
@@ -524,9 +802,9 @@ addEventListener('keydown',e=>{if(document.querySelector('.scrim.open')||e.targe
 $('list').onclick=e=>{
   const pj=e.target.closest('[data-pen],[data-jok]');
   if(pj){pj.dataset.pen?applyPen(pj.dataset.pen):useJoker(pj.dataset.jok);return}
-  const t=e.target.closest('[data-cyc],[data-ctog],[data-inc],[data-dec],[data-exfull],[data-exedit],[data-exadd]');
-  if(t){const ds=t.dataset;
-    if('cyc' in ds){st.sport.cycle=CYCLES[(CYCLES.indexOf(st.sport.cycle)+1)%CYCLES.length];toast('Cycle : '+st.sport.cycle)}
+  const tg=e.target.closest('[data-cyc],[data-ctog],[data-inc],[data-dec],[data-exfull],[data-exedit],[data-exadd]');
+  if(tg){const ds=tg.dataset;
+    if('cyc' in ds){st.sport.cycle=CYCLES[(CYCLES.indexOf(st.sport.cycle)+1)%CYCLES.length];toast(t('cycleT',cyN(st.sport.cycle)))}
     else if('ctog' in ds)carOpen=!carOpen;
     else if('exadd' in ds){openEx();return}
     else if(ds.exedit){openEx(ds.exedit);return}
@@ -538,32 +816,29 @@ $('list').onclick=e=>{
   const ed=e.target.closest('[data-edit]');if(ed)openEdit(ed.dataset.edit);
 };
 
-/* toast with undo */
+/* toast (annuler ou action) */
 let undo=null,tt;
-function toast(msg,fn){$('toastT').textContent=msg;undo=fn;$('toastB').style.display=fn?'':'none';$('toast').classList.add('open');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('open'),4500)}
-$('toastB').onclick=()=>{if(undo){undo();save();render()}$('toast').classList.remove('open')};
+function toast(msg,fn,lbl){$('toastT').textContent=msg;undo=fn;$('toastB').textContent=lbl||t('undo');$('toastB').style.display=fn?'':'none';$('toast').classList.add('open');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('open'),lbl?7000:4500)}
+$('toastB').onclick=()=>{$('toast').classList.remove('open');if(undo){const f=undo;undo=null;f();save();render()}};
 const snap=()=>JSON.stringify(st);
 
 /* sheets */
 const open=id=>$(id).classList.add('open'),close=id=>$(id).classList.remove('open');
-document.querySelectorAll('.scrim').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)close(s.id)}));
-addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.scrim.open').forEach(s=>close(s.id))});
+document.querySelectorAll('.scrim').forEach(s=>s.addEventListener('click',e=>{if(e.target===s&&s.id!=='tutScrim')close(s.id)}));
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.scrim.open').forEach(s=>{if(s.id!=='tutScrim')close(s.id)})});
 let askFn=null;
-function ask(t,p,yes,fn){$('askT').textContent=t;$('askP').textContent=p;$('askYes').textContent=yes;askFn=fn;open('askScrim')}
+function ask(ti,p,yes,fn){$('askT').textContent=ti;$('askP').textContent=p;$('askYes').textContent=yes||t('confirm');askFn=fn;open('askScrim')}
 $('askNo').onclick=()=>close('askScrim');
 $('askYes').onclick=()=>{close('askScrim');askFn&&askFn()};
 
-/* edit form */
-let editId=null,cat='cyber',extra=new Set();
-$('fC').innerHTML=Object.entries(CATS).map(([k,v])=>`<button type="button" class="cat" data-c="${k}" style="--c:var(--${k})">${v.n}</button>`).join('');
+/* formulaire créneau */
 $('fC').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;paintCats()}};
-const paintCats=()=>$('fC').querySelectorAll('.cat').forEach(b=>b.classList.toggle('on',b.dataset.c===cat));
-function paintDays(){$('fD').innerHTML=DAYS.map((d,i)=>`<button type="button" data-d="${i}" class="${i===cur||extra.has(i)?'on':''}" ${i===cur?'disabled':''} aria-pressed="${i===cur||extra.has(i)}">${d.slice(0,2)}</button>`).join('')}
+function paintDays(){$('fD').innerHTML=DY().map((d,i)=>`<button type="button" data-d="${i}" class="${i===cur||extra.has(i)?'on':''}" ${i===cur?'disabled':''} aria-label="${d}" aria-pressed="${i===cur||extra.has(i)}">${d.slice(0,2)}</button>`).join('')}
 $('fD').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=+b.dataset.d;extra.has(i)?extra.delete(i):extra.add(i);paintDays()};
 function openEdit(id){
   editId=id||null;extra=new Set();
   const x=id?st.days[cur].find(s=>s.id===id):null;
-  $('ftitle').textContent=x?'Modifier le créneau':'Nouveau créneau';
+  $('ftitle').textContent=x?t('editSlot'):t('newSlot');
   $('fT').value=x?x.t:'';$('fS').value=x?x.s:'';$('fE').value=x?x.e:'';$('fN').value=x?x.n:'';
   cat=x?x.c:'cyber';paintCats();
   $('fDel').style.display=x?'':'none';
@@ -578,33 +853,36 @@ $('form').onsubmit=e=>{
   e.preventDefault();
   const v={t:$('fT').value.trim(),s:$('fS').value,e:$('fE').value,c:cat,n:$('fN').value.trim()};
   if(!v.t||!v.s||!v.e)return;
-  if(v.s===v.e){$('fE').setCustomValidity('La fin doit différer du début');$('fE').reportValidity();return}
+  if(v.s===v.e){$('fE').setCustomValidity(t('errSame'));$('fE').reportValidity();return}
   if(editId){Object.assign(st.days[cur].find(s=>s.id===editId),v)}
   else{[cur,...extra].forEach(i=>st.days[i].push({id:nid(),...v,d:false}))}
-  save();close('editScrim');render();toast(editId?'Créneau modifié':'Créneau ajouté');
+  save();close('editScrim');render();toast(editId?t('slotEdited'):t('slotAdded'));
 };
 $('fE').oninput=()=>$('fE').setCustomValidity('');
 $('fDel').onclick=()=>{
   const b=snap();st.days[cur]=st.days[cur].filter(s=>s.id!==editId);
-  save();close('editScrim');render();toast('Créneau supprimé',()=>{st=JSON.parse(b)});
+  save();close('editScrim');render();toast(t('slotDeleted'),()=>{st=JSON.parse(b)});
 };
 
-/* ===== Pénalité & discipline ===== */
-const PRIO=['cyber','ia','lecture','sport','travail'];
+/* ===== Pénalité & discipline (3 jokers / semaine) ===== */
+const PRIO=['cyber','ia','lecture','sport','travail','perso'];
+const JMAX=3;
 if(!st.pen)st.pen={active:null,joker:{week:weekKey(new Date()),used:0},log:[],done:{},since:Date.now(),
-  rules:['Temps d\'écran iOS : Réseaux sociaux & Vidéos à 1 min','Temps d\'écran iOS : Jeux bloqués','PC : fermer Steam, Riot Client, Epic Games','Pas de YouTube / Twitch avant la fin du minuteur']};
-const jokerLeft=()=>{const w=weekKey(new Date());if(st.pen.joker.week!==w){st.pen.joker={week:w,used:0};save()}return 1-st.pen.joker.used};
+  rules:LANG==='en'?['iOS Screen Time: Social & Video apps at 1 min','iOS Screen Time: Games blocked','PC: close Steam, Riot Client, Epic Games','No YouTube / Twitch until the timer ends']
+  :['Temps d\'écran iOS : Réseaux sociaux & Vidéos à 1 min','Temps d\'écran iOS : Jeux bloqués','PC : fermer Steam, Riot Client, Epic Games','Pas de YouTube / Twitch avant la fin du minuteur']};
+const jokerLeft=()=>{const w=weekKey(new Date());if(st.pen.joker.week!==w){st.pen.joker={week:w,used:0};save()}return Math.max(0,JMAX-st.pen.joker.used)};
 const dOf=i=>{const d=monday(new Date());d.setDate(d.getDate()+i);return d};
 const dKey=i=>{const d=dOf(i);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const dLabel=i=>dOf(i).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+const dLabel=i=>dOf(i).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
 const mmss=ms=>{const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60,p=n=>String(n).padStart(2,'0');return(h?h+':'+p(m):p(m))+':'+p(r)};
-function ended(x,i){const t=todayIdx();if(i!==t)return i<t;const n=new Date(),now=n.getHours()*60+n.getMinutes(),s=mins(x.s),e=mins(x.e);return e>s&&now>=e}
+function ended(x,i){const ti=todayIdx();if(i!==ti)return i<ti;const n=new Date(),now=n.getHours()*60+n.getMinutes(),s=mins(x.s),e=mins(x.e);return e>s&&now>=e}
 function remind(x){
   if(!PRIO.includes(x.c)||x.d)return'';
   const h=st.pen.done[dKey(cur)+'|'+x.id];
-  if(h)return`<div class="miss handled">${h==='j'?'Créneau raté · joker utilisé':'Créneau raté · pénalité appliquée'}</div>`;
+  if(h)return`<div class="miss handled">${esc(h==='j'?t('missedJ'):t('missedP'))}</div>`;
   if(!ended(x,cur))return'';
-  return`<div class="miss"><span>Créneau non validé</span><button data-pen="${x.id}">Pénalité 1h</button><button data-jok="${x.id}" ${jokerLeft()?'':'disabled'}>Joker ${jokerLeft()}/1</button></div>`;
+  const j=jokerLeft();
+  return`<div class="miss"><span>${esc(t('notDone'))}</span><button data-pen="${x.id}">${esc(t('pen1h'))}</button><button data-jok="${x.id}" ${j?'':'disabled'}>${esc(t('jokerN',j))}</button></div>`;
 }
 function streak(){const p=st.pen.log.find(l=>l.k==='p'),a=new Date(p?p.t:st.pen.since),b=new Date();
   return Math.max(0,Math.round((new Date(b.getFullYear(),b.getMonth(),b.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5))}
@@ -614,56 +892,56 @@ function applyPen(id){
   if(a){a.end=Math.max(a.end,now)+36e5;a.titles.push(x.t);a.keys.push(k)}
   else st.pen.active={start:now,end:now+36e5,titles:[x.t],keys:[k],c:false};
   st.pen.done[k]='p';st.pen.log.unshift({t:now,d:dLabel(cur),s:x.t,k:'p'});
-  save();render();tick();toast(a?'Pénalité prolongée d’1h':'Pénalité 1h lancée',()=>{st=JSON.parse(b)});
+  save();render();tick();toast(a?t('penExt'):t('penStart'),()=>{st=JSON.parse(b)});
 }
 function useJoker(id){
-  if(!jokerLeft())return toast('Plus de joker cette semaine');
+  if(!jokerLeft())return toast(t('noJoker'));
   const x=st.days[cur].find(s=>s.id===id);if(!x)return;const b=snap();
-  st.pen.joker.used=1;st.pen.done[dKey(cur)+'|'+id]='j';st.pen.log.unshift({t:Date.now(),d:dLabel(cur),s:x.t,k:'j'});
-  save();render();toast('Joker utilisé, série intacte',()=>{st=JSON.parse(b)});
+  st.pen.joker.used++;st.pen.done[dKey(cur)+'|'+id]='j';st.pen.log.unshift({t:Date.now(),d:dLabel(cur),s:x.t,k:'j'});
+  save();render();toast(t('jokerUsed'),()=>{st=JSON.parse(b)});
 }
 function jokerActive(){
   const a=st.pen.active;if(!a||!jokerLeft())return;
-  st.pen.joker.used=1;const gone=st.pen.log.filter(l=>l.k==='p'&&l.t>=a.start);
+  st.pen.joker.used++;const gone=st.pen.log.filter(l=>l.k==='p'&&l.t>=a.start);
   st.pen.log=st.pen.log.filter(l=>!gone.includes(l));
   a.keys.forEach(k=>st.pen.done[k]='j');
   st.pen.log.unshift({t:Date.now(),d:gone.at(-1)?.d||dLabel(todayIdx()),s:a.titles.join(', '),k:'j'});
-  st.pen.active=null;toast('Pénalité annulée par le joker');
+  st.pen.active=null;toast(t('penCancel'));
 }
 function closePen(){const a=st.pen.active;if(!a||(a.end>Date.now()&&!a.c))return;
-  st.pen.log.forEach(l=>{if(l.k==='p'&&l.t>=a.start)l.r=a.c});st.pen.active=null;toast('Pénalité close')}
+  st.pen.log.forEach(l=>{if(l.k==='p'&&l.t>=a.start)l.r=a.c});st.pen.active=null;toast(t('penClosed'))}
 function tick(){
   const a=st.pen.active,bar=$('penbar');
   if(!a){bar.classList.remove('open');return}
   const left=a.end-Date.now();bar.classList.add('open');bar.classList.toggle('over',left<=0);
-  $('penTxt').textContent=left>0?'PÉNALITÉ ACTIVE : Divertissement tél. & jeux PC bloqués':'Pénalité terminée · touche pour clore';
+  $('penTxt').textContent=left>0?t('penActive'):t('penOver');
   $('penT').textContent=left>0?mmss(left):'';
-  const c=$('penClock');if(c)c.textContent=left>0?mmss(left):'Terminé';
+  const c=$('penClock');if(c)c.textContent=left>0?mmss(left):t('finished');
   const cb=$('penClose');if(cb)cb.disabled=!(left<=0||a.c);
 }
 function renderDisc(){
   const a=st.pen.active,j=jokerLeft(),left=a?a.end-Date.now():0;
   $('discBody').innerHTML=`
-  <p class="disc-note">Une page web ne peut pas verrouiller ton iPhone ou ton PC à la place du système. Cette app sert de <b>centre de contrôle et de minuteur de pénalité</b> : c'est toi qui appliques les règles ci-dessous.<button class="linkb" data-help>Comment activer le vrai blocage →</button></p>
-  ${a?`<div class="card" style="border-color:#7a2328"><span class="kick" style="color:#ff8a8a">Pénalité active · Divertissement tél. & jeux PC bloqués</span>
-    <div class="clock" id="penClock">${left>0?mmss(left):'Terminé'}</div>
-    <p style="margin:0;color:#c9cede;font-size:14px">Créneau(x) raté(s) : ${esc(a.titles.join(', '))}</p>
-    ${ck('data-catch',a.c,'Mini-rattrapage fait (ex. 20 min du créneau raté) : permet de clore avant la fin')}
-    <div class="acts"><button class="btn" data-jokact ${j?'':'disabled'}>Utiliser mon joker</button><button class="btn pri" id="penClose" data-pclose ${left<=0||a.c?'':'disabled'}>Clore la pénalité</button></div></div>`
-  :`<div class="card"><b>Aucune pénalité en cours.</b><p style="margin:4px 0 0;color:var(--mute);font-size:14px">Un rappel s'affiche sur les créneaux prioritaires terminés et non validés (Cyber, IA, Lecture, Sport, Travail). Tu peux aussi toucher un créneau puis « Marquer raté ».</p></div>`}
-  <div class="stats"><div class="stat">Joker dispo<b>${j}/1</b></div><div class="stat">Série sans pénalité<b>${streak()} j</b></div></div>
-  <p style="color:var(--mute);font-size:13px;margin:6px 0 0">Le joker se recharge chaque lundi.</p>
-  <h3>Règles à appliquer pendant une pénalité</h3>
-  ${st.pen.rules.map((r,i)=>`<div class="rule"><span>${esc(r)}</span><button data-rdel="${i}" aria-label="Supprimer cette règle">×</button></div>`).join('')||'<p class="note">Aucune règle.</p>'}
-  <form class="radd" id="raddF"><input id="rIn" maxlength="80" placeholder="Ex. PC : League of Legends interdit" aria-label="Nouvelle règle"><button>Ajouter</button></form>
-  <h3>Historique</h3>
-  ${st.pen.log.slice(0,30).map(l=>`<div class="hist"><b>${esc(l.d)}</b> · ${esc(l.s)} · ${l.k==='j'?'Joker':'Pénalité 1h'+(l.r?' (+ rattrapage)':'')}</div>`).join('')||'<p class="note" style="color:var(--mute)">Rien pour l’instant.</p>'}
-  <div class="acts"><button class="btn" data-dclose>Fermer</button></div>`;
+  <p class="disc-note">${t('discNote')}<button class="linkb" data-help>${esc(t('howTo'))}</button></p>
+  ${a?`<div class="card" style="border-color:#7a2328"><span class="kick" style="color:#ff8a8a">${esc(t('penKick'))}</span>
+    <div class="clock" id="penClock">${left>0?mmss(left):esc(t('finished'))}</div>
+    <p style="margin:0;color:#c9cede;font-size:14px">${esc(t('missedList',a.titles.join(', ')))}</p>
+    ${ck('data-catch',a.c,t('catchUp'))}
+    <div class="acts"><button class="btn" data-jokact ${j?'':'disabled'}>${esc(t('useJoker'))} (${j}/${JMAX})</button><button class="btn pri" id="penClose" data-pclose ${left<=0||a.c?'':'disabled'}>${esc(t('closePen'))}</button></div></div>`
+  :`<div class="card"><b>${esc(t('noPen'))}</b><p style="margin:4px 0 0;color:var(--mute);font-size:14px">${esc(t('noPenP',PRIO.map(cn).join(', ')))}</p></div>`}
+  <div class="stats"><div class="stat">${esc(t('jokers'))}<b>${j}/${JMAX}</b></div><div class="stat">${esc(t('streak'))}<b>${esc(t('dayN',streak()))}</b></div></div>
+  <p style="color:var(--mute);font-size:13px;margin:6px 0 0">${esc(t('jokerReload'))}</p>
+  <h3>${esc(t('rulesH'))}</h3>
+  ${st.pen.rules.map((r,i)=>`<div class="rule"><span>${esc(r)}</span><button data-rdel="${i}" aria-label="${esc(t('delRule'))}">×</button></div>`).join('')||`<p class="note">${esc(t('noRules'))}</p>`}
+  <form class="radd" id="raddF"><input id="rIn" maxlength="80" placeholder="${esc(t('phRule'))}" aria-label="${esc(t('newRule'))}"><button>${esc(t('add'))}</button></form>
+  <h3>${esc(t('histH'))}</h3>
+  ${st.pen.log.slice(0,30).map(l=>`<div class="hist"><b>${esc(l.d)}</b> · ${esc(l.s)} · ${l.k==='j'?esc(t('histJ')):esc(t('histP'))+(l.r?esc(t('histR')):'')}</div>`).join('')||`<p class="note" style="color:var(--mute)">${esc(t('nothing'))}</p>`}
+  <div class="acts"><button class="btn" data-dclose>${esc(t('close'))}</button></div>`;
 }
 const openDisc=()=>{renderDisc();open('discScrim')};
 $('disc').onclick=openDisc;$('penbar').onclick=openDisc;
 $('discBody').addEventListener('click',e=>{
-  const t=e.target.closest('[data-help],[data-catch],[data-jokact],[data-pclose],[data-rdel],[data-dclose]');if(!t)return;const ds=t.dataset;
+  const tg=e.target.closest('[data-help],[data-catch],[data-jokact],[data-pclose],[data-rdel],[data-dclose]');if(!tg)return;const ds=tg.dataset;
   if('help' in ds)return open('helpScrim');
   if('dclose' in ds)return close('discScrim');
   if('catch' in ds){if(st.pen.active)st.pen.active.c=!st.pen.active.c}
@@ -675,8 +953,8 @@ $('discBody').addEventListener('click',e=>{
 $('discBody').addEventListener('submit',e=>{e.preventDefault();const v=$('rIn').value.trim();if(v){st.pen.rules.push(v);save();renderDisc()}});
 $('helpClose').onclick=()=>close('helpScrim');
 let missId=null;
-function openMiss(id){const x=st.days[cur].find(s=>s.id===id);if(!x)return;missId=id;$('missT').textContent='Créneau raté : '+x.t;
-  const j=jokerLeft();$('mJok').textContent='Joker ('+j+'/1)';$('mJok').disabled=!j;open('missScrim')}
+function openMiss(id){const x=st.days[cur].find(s=>s.id===id);if(!x)return;missId=id;$('missT').textContent=t('missT',x.t);
+  const j=jokerLeft();$('mJok').textContent=t('jokerBtn',j);$('mJok').disabled=!j;open('missScrim')}
 $('mCancel').onclick=()=>close('missScrim');
 $('mPen').onclick=()=>{close('missScrim');applyPen(missId)};
 $('mJok').onclick=()=>{close('missScrim');useJoker(missId)};
@@ -687,7 +965,7 @@ setInterval(tick,1000);
 let exId=null;
 function openEx(id){
   exId=id||null;const x=id?exList().find(e=>e.id===id):null;
-  $('exTitle').textContent=x?'Modifier l’exercice':'Nouvel exercice · '+DAYS[cur];
+  $('exTitle').textContent=x?t('exEdit'):t('exNew')+' · '+DY()[cur];
   $('exN').value=x?x.n:'';$('exS').value=x?x.s:4;$('exF').value=x?x.f:0;$('exR').value=x?.r||'';$('exK').value=x?.k??'';
   $('exDel').style.display=x?'':'none';open('exScrim');if(!x)setTimeout(()=>$('exN').focus(),50);
 }
@@ -695,47 +973,153 @@ $('exCancel').onclick=()=>close('exScrim');
 $('exForm').onsubmit=e=>{
   e.preventDefault();
   const v={n:$('exN').value.trim(),s:Math.max(1,Math.min(20,parseInt($('exS').value)||1)),f:Math.max(0,Math.min(20,parseInt($('exF').value)||0)),r:$('exR').value.trim(),k:$('exK').value===''?'':String(+$('exK').value)};
-  if(!v.n)return;const L=exList();
-  if(exId)Object.assign(L.find(x=>x.id===exId),v);else L.push({id:nid(),...v});
-  carOpen=true;save();close('exScrim');render();toast(exId?'Exercice modifié':'Exercice ajouté');
+  if(!v.n)return;const L2=exList();
+  if(exId)Object.assign(L2.find(x=>x.id===exId),v);else L2.push({id:nid(),...v});
+  carOpen=true;save();close('exScrim');render();toast(exId?t('exEdited'):t('exAdded'));
 };
-$('exDel').onclick=()=>{const b=snap();st.sport.log[st.sport.cycle][cur]=exList().filter(x=>x.id!==exId);save();close('exScrim');render();toast('Exercice supprimé',()=>{st=JSON.parse(b)})};
+$('exDel').onclick=()=>{const b=snap();st.sport.log[st.sport.cycle][cur]=exList().filter(x=>x.id!==exId);save();close('exScrim');render();toast(t('exDeleted'),()=>{st=JSON.parse(b)})};
 $('list').addEventListener('input',e=>{if(e.target.matches('[data-cnote]')){st.sport.note[st.sport.cycle]=e.target.value;save()}});
 $('list').addEventListener('change',e=>{
   if(!e.target.matches('[data-copy]')||e.target.value==='')return;
   const from=+e.target.value,c=st.sport.cycle,n=exList().length;e.target.value='';
-  const go2=()=>{const b=snap();st.sport.log[c][cur]=st.sport.log[c][from].map(x=>({...x,id:nid(),f:0}));save();render();toast('Séance du '+DAYS[from].toLowerCase()+' copiée',()=>{st=JSON.parse(b)})};
-  n?ask('Remplacer la séance du '+DAYS[cur].toLowerCase()+' ?','Les '+n+' exercices actuels seront remplacés par ceux du '+DAYS[from].toLowerCase()+' (séries remises à 0).','Remplacer',go2):go2();
+  const go2=()=>{const b=snap();st.sport.log[c][cur]=st.sport.log[c][from].map(x=>({...x,id:nid(),f:0}));save();render();toast(t('copied',dl(from)),()=>{st=JSON.parse(b)})};
+  n?ask(t('replaceQ',dl(cur)),t('replaceP',n,dl(from)),t('replace'),go2):go2();
 });
 
-/* menu */
-$('more').onclick=()=>open('menuScrim');$('mClose').onclick=()=>close('menuScrim');
+/* ===== Rappels 10 min avant ===== */
+const canNotif=()=>'Notification' in window;
+function paintMenu(){
+  const on=!!st.nt.on;$('mNotif').textContent=on?t('notifOn'):t('notifOff');$('mNotif').setAttribute('aria-pressed',on);
+  if(document.activeElement!==$('pName'))$('pName').value=st.cp.n;
+  $('pSw').innerHTML=swatches(st.cp.col);
+}
+async function toggleNotif(){
+  if(st.nt.on){st.nt.on=false;save();paintMenu();return toast(t('notifDisabled'))}
+  let msg=t('notifEnabled');
+  if(canNotif()){
+    let p=Notification.permission;
+    if(p==='default'){try{p=await Notification.requestPermission()}catch(e){p='denied'}}
+    if(p==='denied'){paintMenu();return toast(t('notifDenied'))}
+  }else msg=t('notifUnsup');
+  st.nt.on=true;save();paintMenu();toast(msg);checkNotif();
+}
+function fireNotif(x,key,m){
+  const body=t('notifBody',x.t,x.s+' – '+x.e,m);
+  if(document.visibilityState==='visible')toast('⏰ '+body);
+  if(!canNotif()||Notification.permission!=='granted')return;
+  const opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:key};
+  const plain=()=>{try{new Notification('Lifetime',opt)}catch(e){}};
+  if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('Lifetime',opt):plain()).catch(plain);else plain();
+}
+function checkNotif(){
+  if(!st.nt.on)return;
+  const i=todayIdx(),k=dKey(i),n=new Date(),now=n.getHours()*60+n.getMinutes();let ch=false;
+  for(const key in st.nt.sent)if(!key.startsWith(k+'|')){delete st.nt.sent[key];ch=true}
+  for(const x of st.days[i]){
+    if(x.d)continue;const diff=mins(x.s)-now;if(diff<=0||diff>10)continue;
+    const key=k+'|'+x.id+'|'+x.s;if(st.nt.sent[key])continue;
+    st.nt.sent[key]=1;ch=true;fireNotif(x,key,diff);
+  }
+  if(ch)save();
+}
+setInterval(checkNotif,20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkNotif();if(view==='d')render()}});
+
+/* ===== Réglages ===== */
+$('more').onclick=()=>{paintMenu();open('menuScrim')};$('mClose').onclick=()=>close('menuScrim');
+$('mNotif').onclick=toggleNotif;
+$('mTut').onclick=()=>{close('menuScrim');openTut()};
+$('pName').oninput=()=>{st.cp.n=$('pName').value;save();paintCatUI();render()};
+$('pSw').onclick=e=>{const b=e.target.closest('[data-sw]');if(!b)return;st.cp.col=b.dataset.sw;applyPerso();save();paintMenu()};
 const uncheck=days=>{days.forEach(i=>st.days[i].forEach(x=>x.d=false));Object.values(st.sport.log).forEach(c=>days.forEach(d=>(c[d]||[]).forEach(x=>x.f=0)))};
-$('mDay').onclick=()=>{const b=snap();uncheck([cur]);save();close('menuScrim');render();toast(DAYS[cur]+' remis à zéro',()=>{st=JSON.parse(b)})};
-$('mWeek').onclick=()=>{close('menuScrim');ask('Décocher toute la semaine ?','Vos créneaux et exercices restent en place : seules les coches et les séries faites sont remises à zéro.','Réinitialiser',()=>{
-  const b=snap();uncheck([0,1,2,3,4,5,6]);st.week=weekKey(new Date());save();render();toast('Semaine remise à zéro',()=>{st=JSON.parse(b)})})};
-$('mDefault').onclick=()=>{close('menuScrim');ask("Restaurer le planning d'exemple ?",'Tous vos créneaux ajoutés ou modifiés seront remplacés par le planning de départ.','Restaurer',()=>{
-  const b=snap();st={...st,days:defaults(),week:weekKey(new Date())};save();render();toast("Planning d'exemple restauré",()=>{st=JSON.parse(b)})})};
+$('mDay').onclick=()=>{const b=snap();uncheck([cur]);save();close('menuScrim');render();toast(t('dayReset',DY()[cur]),()=>{st=JSON.parse(b)})};
+$('mWeek').onclick=()=>{close('menuScrim');ask(t('weekQ'),t('weekP'),t('reset'),()=>{
+  const b=snap();uncheck([0,1,2,3,4,5,6]);st.week=weekKey(new Date());save();render();toast(t('weekReset'),()=>{st=JSON.parse(b)})})};
+$('mDefault').onclick=()=>{close('menuScrim');ask(t('restoreQ'),t('restoreP'),t('restore'),()=>{
+  const b=snap();st={...st,days:defaults(),week:weekKey(new Date())};save();render();toast(t('restored'),()=>{st=JSON.parse(b)})})};
+$('mClear').onclick=()=>{close('menuScrim');ask(t('clearQ'),t('clearP'),t('clear'),()=>{const b=snap();st.days=emptyDays();save();render();toast(t('cleared'),()=>{st=JSON.parse(b)})})};
 /* export / import */
-const exportData=()=>JSON.stringify(PROG.length?{...st,pd:{PROG,MONTHS,PORT,RULES,PISTES,DEAL,FOOT,SUB,HS,cats:{cyber:CATS.cyber.n,ia:CATS.ia.n,travail:CATS.travail.n}}}:st);
+const exportData=()=>JSON.stringify(st);
 $('mData').onclick=()=>{close('menuScrim');$('dOut').value=exportData();$('dIn').value='';$('dFile').style.display=window.self!==window.top?'none':'';open('dataScrim')};
 $('dClose').onclick=()=>close('dataScrim');
-$('dCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('dOut').value);toast('Code copié')}catch(e){$('dOut').select();toast('Sélectionné : fais Copier')}};
-$('dFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportData()],{type:'application/json'}));a.download='lifetime-sauvegarde-'+dKey(todayIdx())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('dCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('dOut').value);toast(t('copiedCode'))}catch(e){$('dOut').select();toast(t('selectCopy'))}};
+$('dFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportData()],{type:'application/json'}));a.download='lifetime-'+dKey(todayIdx())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('dPick').onclick=()=>$('dFileIn').click();
 $('dFileIn').onchange=async e=>{const f=e.target.files[0];if(f)$('dIn').value=await f.text();e.target.value=''};
-$('dImp').onclick=()=>{let d;try{d=JSON.parse($('dIn').value.trim())}catch(e){return toast('Code invalide')}
-  if(!d||!d.days)return toast('Code invalide');
-  ask('Importer ces données ?','Le planning, les coches, le carnet sport et les pénalités de cet appareil seront remplacés.','Importer',()=>{
-    try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){return toast('Stockage indisponible')}location.reload()})};
-$('bannerOk').onclick=()=>{uncheck([0,1,2,3,4,5,6]);st.week=weekKey(new Date());save();render();toast('Nouvelle semaine, c’est parti')};
+$('dImp').onclick=()=>{let d;try{d=JSON.parse($('dIn').value.trim())}catch(e){return toast(t('badCode'))}
+  if(!d||!d.days)return toast(t('badCode'));close('dataScrim');
+  ask(t('impQ'),t('impP'),t('dImp'),()=>{
+    if(d.tutorialCompleted===undefined)d.tutorialCompleted=true;
+    try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){return toast(t('noStore'))}location.reload()})};
+$('bannerOk').onclick=()=>{uncheck([0,1,2,3,4,5,6]);st.week=weekKey(new Date());save();render();toast(t('newWeek'))};
 
-$('mClear').onclick=()=>{close('menuScrim');ask('Vider tout le planning ?','Tous les créneaux des 7 jours seront supprimés. Tu pourras en recréer avec le bouton +.','Vider',()=>{const b=snap();st.days={0:[],1:[],2:[],3:[],4:[],5:[],6:[]};save();render();toast('Planning vidé',()=>{st=JSON.parse(b)})})};
-$('welcome').classList.toggle('open',!st.hi&&!st.pd);$('welcomeOk').onclick=()=>{st.hi=1;save();$('welcome').classList.remove('open')};
+/* ===== Tutoriel de première utilisation ===== */
+let tut={step:1,c:null};
+const pad=n=>String(n).padStart(2,'0');
+function openTut(){
+  tut={step:1,c:null};
+  const h=new Date().getHours()+1,hs=h>=23?22:h;
+  $('tT').value='';$('tS').value=pad(hs)+':00';$('tE').value=pad(hs+1)+':00';$('tPN').value=st.cp.n;
+  ['tT','tS','tE'].forEach(id=>$(id).removeAttribute('aria-invalid'));
+  paintTut();open('tutScrim');setTimeout(()=>$('tT').focus(),80);
+}
+function paintTut(){
+  const s=tut.step;
+  $('tutKick').textContent=t('tutKick',s);
+  $('tSteps').querySelectorAll('i').forEach((i,k)=>i.classList.toggle('on',k<s));
+  $('tutH').textContent=t('tut'+s+'H');$('tutP').textContent=t('tut'+s+'P');
+  [1,2,3].forEach(k=>$('tS'+k).hidden=k!==s);
+  $('tT').classList.toggle('hl',s===1);$('tS').classList.toggle('hl',s===2);$('tE').classList.toggle('hl',s===2);$('tCats').classList.toggle('hl',s===3&&!tut.c);
+  $('tBack').style.visibility=s>1?'visible':'hidden';
+  $('tNext').textContent=s<3?t('next'):t('validate');
+  $('tChips').innerHTML=t('chips').map(c=>`<button type="button" class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
+  $('tCats').innerHTML=CK.map(k=>`<button type="button" class="cat${tut.c===k?' on':''}" data-tc="${k}" style="--c:var(--${k})" aria-pressed="${tut.c===k}">${esc(cn(k))}</button>`).join('');
+  $('tPerso').hidden=tut.c!=='perso';$('tSw').innerHTML=swatches(st.cp.col);
+  $('tErr').textContent='';
+  paintPrev();
+}
+function paintPrev(){
+  const ti=$('tT').value.trim(),s=$('tS').value,e=$('tE').value,ok=s&&e&&mins(e)>mins(s);
+  $('tPrev').style.setProperty('--c',tut.c?`var(--${tut.c})`:'#5b6478');
+  $('tpTime').textContent=(s||'--:--')+' – '+(e||'--:--');
+  $('tpDur').textContent=ok?dur(s,e):'';
+  $('tpTitle').textContent=ti||t('tpTitle');
+  $('tpDay').textContent=t('tpDay',dl(cur));
+  $('tpTag').textContent=tut.c?cn(tut.c):t('tpNoCat');
+}
+function tutErr(k,el){$('tErr').textContent=t(k);if(el){el.setAttribute('aria-invalid','true');el.focus()}}
+function tutNext(){
+  const s=tut.step;
+  if(s===1){if($('tT').value.trim().length<2)return tutErr('errTitle',$('tT'));tut.step=2;paintTut();setTimeout(()=>$('tS').focus(),50);return}
+  if(s===2){const a=$('tS').value,b=$('tE').value;
+    if(!a)return tutErr('errTime',$('tS'));if(!b)return tutErr('errTime',$('tE'));
+    if(mins(b)<=mins(a))return tutErr('errOrder',$('tE'));
+    tut.step=3;paintTut();return}
+  if(!tut.c)return tutErr('errCat',$('tCats').querySelector('.cat'));
+  if(tut.c==='perso'){st.cp.n=$('tPN').value.trim()}
+  st.days[cur].push({id:nid(),t:$('tT').value.trim(),s:$('tS').value,e:$('tE').value,c:tut.c,n:'',d:false});
+  st.tutorialCompleted=true;save();close('tutScrim');view='d';paintCatUI();render();
+  toast(t('tutDone'),st.nt.on?null:toggleNotif,t('tutNotif'));
+}
+$('tNext').onclick=tutNext;
+$('tBack').onclick=()=>{if(tut.step>1){tut.step--;paintTut()}};
+$('tSkip').onclick=()=>{st.tutorialCompleted=true;save();close('tutScrim');render();toast(t('tutSkipped'))};
+$('tChips').onclick=e=>{const b=e.target.closest('[data-chip]');if(!b)return;$('tT').value=b.dataset.chip;$('tT').removeAttribute('aria-invalid');$('tErr').textContent='';paintPrev()};
+$('tCats').onclick=e=>{const b=e.target.closest('[data-tc]');if(!b)return;tut.c=b.dataset.tc;paintTut();if(tut.c==='perso')setTimeout(()=>$('tPN').focus(),50)};
+$('tSw').onclick=e=>{const b=e.target.closest('[data-sw]');if(!b)return;st.cp.col=b.dataset.sw;applyPerso();save();$('tSw').innerHTML=swatches(st.cp.col)};
+$('tPN').oninput=()=>{st.cp.n=$('tPN').value;save();paintPrev();const b=$('tCats').querySelector('[data-tc="perso"]');if(b)b.textContent=cn('perso');paintCatUI()};
+['tT','tS','tE'].forEach(id=>$(id).addEventListener('input',()=>{$(id).removeAttribute('aria-invalid');$('tErr').textContent='';paintPrev()}));
+$('tutScrim').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();tutNext()}});
+
+/* démarrage */
 $('vD').onclick=()=>setView('d');$('vP').onclick=()=>setView('p');
-render();
+applyStatic();paintCatUI();render();
+const blank=Object.values(st.days).every(l=>!l.length);
+if(!st.tutorialCompleted&&blank)openTut();
+else if(st.tutorialCompleted===undefined){st.tutorialCompleted=true;save()}
+checkNotif();
 setInterval(()=>{if(view==='d'&&!document.querySelector('.scrim.open'))render()},60000);
-const L=document.querySelector('.slot.live');if(L)setTimeout(()=>L.scrollIntoView({block:'center',behavior:'smooth'}),300);
+const Lv=document.querySelector('.slot.live');if(Lv)setTimeout(()=>Lv.scrollIntoView({block:'center',behavior:'smooth'}),300);
 }
 </script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
